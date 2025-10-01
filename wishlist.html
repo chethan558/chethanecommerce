@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShopMart - Wishlist</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="firebaseconfig.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to right, #2C3E50, #4CA1AF);
+            color: #fff;
+        }
+        header {
+            background-color: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            text-align: center;
+        }
+        header a {
+            color: #4CA1AF;
+            font-size: 24px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        #wishlist-container {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .wishlist-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .wishlist-item img {
+            border-radius: 10px;
+            padding: 10px;
+            width: 50%;
+            height: 50%;
+            overflow: hidden;
+            transition: 0.5s;
+            margin-bottom: 0.5rem;
+        }
+        .wishlist-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.3);
+        }
+        button {
+            background-color: #4CA1AF;
+            border: none;
+            padding: 10px 20px;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #4834d4;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="shopping.html">Back to Shop</a>
+    </header>
+
+    <h1 style="text-align: center;">Your Wishlist</h1>
+    <section id="wishlist-container"></section>
+
+    <script>
+const db = firebase.firestore();
+const auth = firebase.auth();
+const wishlistContainer = document.getElementById("wishlist-container");
+
+auth.onAuthStateChanged(user => {
+    if (user) {
+        const userWishlistRef = db.collection("wishlists").doc(user.uid);
+
+        userWishlistRef.get().then(doc => {
+            if (doc.exists) {
+                const items = doc.data().items || [];
+                if (items.length === 0) {
+                    wishlistContainer.innerHTML = "<p>Your wishlist is empty.</p>";
+                } else {
+                    wishlistContainer.innerHTML = ""; 
+                    items.forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = "wishlist-item";
+                        div.innerHTML = `
+                            <img src="${item.image}" alt="${item.name}" />
+                            <h3>${item.name}</h3>
+                            <p>Price: ₹${item.price}</p>
+                            <button onclick="removeFromWishlist('${item.id}')">Remove from Wishlist</button>
+                        `;
+                        wishlistContainer.appendChild(div);
+                    });
+                }
+            } else {
+                wishlistContainer.innerHTML = "<p>Your wishlist is empty.</p>";
+            }
+        });
+    } else {
+        window.location.href = "login.html";
+    }
+});
+
+function removeFromWishlist(itemId) {
+    const user = auth.currentUser;
+    if (user) {
+        const userWishlistRef = db.collection("wishlists").doc(user.uid);
+        userWishlistRef.get().then(doc => {
+            if (doc.exists) {
+                let updatedItems = doc.data().items.filter(item => item.id !== itemId);
+                userWishlistRef.update({ items: updatedItems }).then(() => {
+                    alert("Item removed from wishlist!");
+                    location.reload();
+                });
+            }
+        }).catch(error => {
+            console.error("Error removing item:", error);
+        });
+    }
+}
+
+
+
+
+    </script>
+</body>
+</html>

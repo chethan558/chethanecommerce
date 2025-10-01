@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Success - Track Your Order</title>
+    <style>
+       
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #74b9ff, #a29bfe);
+            text-align: center;
+            animation: fadeIn 1.5s ease-in-out;
+            height: 100vh;
+        }
+        .container {
+            width: 50%;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-top: 80px;
+            border-radius: 15px;
+            animation: fadeIn 1s ease-in-out;
+            transition: transform 0.3s;
+        }
+        .container:hover {
+            transform: scale(1.03);
+        }
+        .payment-option {
+            padding: 20px;
+            border: 1px solid #ddd;
+            margin: 10px 0;
+            cursor: pointer;
+            background-color: #fff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            transition: background 0.3s, transform 0.3s;
+            animation: fadeIn 1s ease-in-out;
+        }
+        .payment-option input {
+            margin-right: 10px;
+        }
+        .payment-option img {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+            border-radius: 8px;
+        }
+        .payment-option:hover {
+            background-color: #dfe6e9;
+            transform: scale(1.05);
+        }
+        button {
+            background-color: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: 18px;
+            margin-top: 20px;
+            transition: background 0.3s, transform 0.3s;
+        }
+        button:hover {
+            background-color: #4834d4;
+            transform: scale(1.1);
+        }
+    </style>
+    <script>
+        function trackOrder() {
+            const statuses = ['Order Placed', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered'];
+            let currentStatus = 0;
+
+            const statusElement = document.getElementById('tracking-status');
+            statusElement.innerText = `Status: ${statuses[currentStatus]}`;
+
+            const interval = setInterval(() => {
+                currentStatus++;
+                if (currentStatus < statuses.length) {
+                    statusElement.innerText = `Status: ${statuses[currentStatus]}`;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 60000); // 1 minutes interval
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h2>Payment Successful!</h2>
+        <p>Thank you for your order. You can track your order status below:</p>
+        <div class="tracking-status" id="tracking-status">Status: Order Placed</div>
+        <button class="track-btn" onclick="trackOrder()">Start Tracking</button>
+    </div>
+</body>
+</html>
